@@ -10,9 +10,9 @@ Pod::Spec.new do |s|
   s.description      = <<-DESC
 Check Jailbreak and Rooted for Android and iOS.
                        DESC
-  s.homepage         = 'https://github.com/w3connext/enhanced_jailbreak_root_detection'
+  s.homepage         = 'https://github.com/TheJenilDGohel/enhanced_jailbreak_root_detection'
   s.license          = { :file => '../LICENSE' }
-  s.author           = 'w3connext'
+  s.author           = { 'Jenil Gohel' => 'j.d.gohel4200@gmail.com' }
   s.source           = { :path => '.' }
   s.source_files     = 'enhanced_jailbreak_root_detection/Sources/enhanced_jailbreak_root_detection/**/*.swift'
   s.dependency       'Flutter'

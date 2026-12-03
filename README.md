@@ -1,123 +1,126 @@
-# Enhanced Jailbreak & Root Detection 🛡️
+# enhanced_jailbreak_root_detection
 
-![Banner](.github/assets/banner.png)
+A Flutter security plugin for detecting jailbroken/rooted devices, hooking frameworks, debuggers, emulators, proxies, and app tampering on **Android** and **iOS**—powered by type-safe **Pigeon** bindings and **Swift Package Manager (SPM)** support.
 
-[![pub package](https://img.shields.io/pub/v/enhanced_jailbreak_root_detection.svg)](https://pub.dartlang.org/packages/enhanced_jailbreak_root_detection)
-[![Build Status](https://github.com/TheJenilDGohel/enhanced_jailbreak_root_detection/actions/workflows/flutter_plugin.yml/badge.svg)](https://github.com/TheJenilDGohel/enhanced_jailbreak_root_detection/actions/workflows/flutter_plugin.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Platform](https://img.shields.io/badge/platform-android%20%7C%20ios-blue.svg)](https://pub.dev/packages/enhanced_jailbreak_root_detection)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Professional Flutter security plugin for deep jailbreak & root detection. Multi-layered defense using RootBeer, Frida-heuristics, and IOSSecuritySuite. Optimized for production-grade security and 16KB page size support.
+---
 
-## ✨ Why Choose This Plugin?
+## Features
 
-Unlike basic detection libraries, **Enhanced Jailbreak & Root Detection** uses a defense-in-depth approach:
+| Check | Android | iOS | Description |
+| :--- | :---: | :---: | :--- |
+| `isJailBroken` | Yes | Yes | RootBeer + Magisk/KernelSU/APatch/Zygisk/LSPosed + Anti-Frida (Android); IOSSecuritySuite + Rootless `/var/jb` (iOS) |
+| `isRealDevice` | Yes | Yes | Detects emulators and simulators |
+| `isDebugged` | Yes | Yes | Detects attached debuggers |
+| `isProxied` | Yes | Yes | Detects HTTP/HTTPS proxy configuration |
+| `isTampered(bundleId)` | Yes | Yes | Verifies APK signing SHA-256 or package name (Android) / bundle ID & signature (iOS) |
+| `isDevMode` | Yes | `false` | Detects Android Developer Mode |
+| `isOnExternalStorage` | Yes | `false` | Detects installation on external storage |
+| `checkForIssues` | Yes | Yes | Returns `List<JailbreakIssue>` of all detected issues |
+| `isNotTrust` | Yes | Yes | Convenience check combining jailbreak/root, emulator, and external storage |
 
-- **Android:** 
-  - 🛡️ **RootBeer:** Standard root detection (busybox, su binary, etc.).
-  - 🔍 **Frida Detection:** Advanced checks for Frida server processes, gadgets, and signatures.
-  - 🧩 **16KB Page Size:** Full support for modern Android architectures.
-  - 🧹 **No FD Leaks:** Hardened Kotlin implementation with strict resource management.
-- **iOS:**
-  - 🛡️ **IOSSecuritySuite:** Comprehensive jailbreak and reverse engineering detection.
-  - 📱 **Real Device Focus:** Optimized to minimize false positives on emulators while maintaining maximum sensitivity on hardware.
+---
 
-## 🚀 Getting Started
+## Installation
 
-### Installation
-
-Add the dependency to your `pubspec.yaml`:
-
-```bash
-flutter pub add enhanced_jailbreak_root_detection
-```
-
-Or manually add it:
+Add to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  enhanced_jailbreak_root_detection: ^0.0.3
+  enhanced_jailbreak_root_detection: ^0.0.4
 ```
 
-### 📋 Platform Configuration
+### iOS (CocoaPods & Swift Package Manager)
+- **Swift Package Manager**: Supported out of the box via `ios/enhanced_jailbreak_root_detection/Package.swift`.
+- **CocoaPods**: Supported via `ios/enhanced_jailbreak_root_detection.podspec`.
 
-#### Android
-No additional configuration is required for standard use. For 16KB page size support details, see [Android Documentation](android/README.md).
+### Android
+- Minimum SDK: **21+**
+- Uses Kotlin + JNI/C++ (`antifrida.cpp`, `syscall.S`). No extra setup required.
 
-#### iOS
-> **Swift Package Manager (SPM):** Starting with Flutter 3.44, SPM is the default iOS dependency manager. This plugin supports both SPM and CocoaPods — no additional configuration is needed. For Flutter ≥ 3.24, SPM is used automatically; for older versions, CocoaPods continues to work as before.
+---
 
-Add the following `LSApplicationQueriesSchemes` to your `ios/Runner/Info.plist` to allow the plugin to detect common jailbreak apps:
-
-```xml
-<key>LSApplicationQueriesSchemes</key>
-<array>
-  <string>undecimus</string>
-  <string>sileo</string>
-  <string>zbra</string>
-  <string>filza</string>
-  <string>activator</string>
-  <string>cydia</string>
-</array>
-```
-
-## 📦 Usage
-
-The plugin provides a simple, singleton-based API for quick checks.
+## Quick Start
 
 ```dart
 import 'package:enhanced_jailbreak_root_detection/enhanced_jailbreak_root_detection.dart';
 
-void checkSecurity() async {
-  final detection = EnhancedJailbreakRootDetection.instance;
+final detection = EnhancedJailbreakRootDetection.instance;
 
-  // Check if device is jailbroken (iOS) or rooted (Android)
-  final isJailBroken = await detection.isJailBroken;
-  
-  // Comprehensive "is not trust" check (Android specific Frida + RootBeer)
-  final isNotTrust = await detection.isNotTrust; 
-  
-  // Check if it's a real device (minimal false positives)
-  final isRealDevice = await detection.isRealDevice;
-  
-  // Check for developer mode (Android)
-  final isDevMode = await detection.isDevMode;
-
-  if (isNotTrust || isJailBroken) {
-    print("⚠️ Security Compromise Detected!");
-  }
+// Quick trust check
+final isNotTrust = await detection.isNotTrust;
+if (isNotTrust) {
+  // Block or warn user
 }
-```
 
-## 🛠️ Advanced Usage: Detailed Issues
-
-You can get a detailed list of detected security issues:
-
-```dart
-final issues = await detection.checkForIssues();
-for (var issue in issues) {
-  print("Detected issue: ${issue.name}");
+// Detailed issue list
+final List<JailbreakIssue> issues = await detection.checkForIssues;
+for (final issue in issues) {
+  print('Detected: $issue');
 }
+
+// Individual checks
+final isJailBroken = await detection.isJailBroken;
+final isRealDevice = await detection.isRealDevice;
+final isProxied = await detection.isProxied;
+final isDebugged = await detection.isDebugged;
+
+// Tampering check
+// iOS: pass your bundle ID
+// Android: pass your package name OR 64-char hex APK signing cert SHA-256
+final isTampered = await detection.isTampered('com.example.app');
 ```
-
-## 🗺️ Roadmap & Architecture
-
-We aim to keep this plugin as the gold standard for Flutter security.
-- [x] Initial Frida detection (Android)
-- [x] Support for Android 16KB page size
-- [x] Stabilized Kotlin resource management
-- [ ] Runtime integrity checks for iOS
-- [ ] Obfuscation detection improvements
-
-For a deeper dive into how the detection logic works, see [ARCHITECTURE.md](ARCHITECTURE.md).
-
-## 🤝 Contributing
-
-We love contributions! Whether it's fixing a bug, adding a feature, or improving documentation, please see our [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ---
-Built with ❤️ for the Flutter Community.
+
+## Architecture
+
+- **Dart**:
+  - `lib/enhanced_jailbreak_root_detection.dart` — Public barrel entrypoint
+  - `lib/src/enhanced_jailbreak_root_detection.dart` — Plugin API
+  - `lib/src/models/jailbreak_issue.dart` — `JailbreakIssue` enum
+  - `lib/src/messages.g.dart` — Pigeon-generated bindings
+- **Platform**:
+  - `pigeons/jailbreak_root_detection.dart` — Pigeon schema (`@HostApi()`)
+  - `android/` — Kotlin + C++ (`RootBeer`, `MagiskChecker`, `AntiFridaChecker`, `ProxyCheck`, `TamperCheck`)
+  - `ios/enhanced_jailbreak_root_detection/` — Swift Package (`JailbreakRootDetectionPlugin`, `UIDevice+JailBroken`, `FridaChecker`, `CydiaChecker`, `ReverseEngineeringChecker`)
+
+---
+
+## Why `enhanced_jailbreak_root_detection`?
+
+- **Modern Bypass Defense**: Goes beyond basic `su` / `Cydia.app` checks—detects **KernelSU**, **APatch**, **Zygisk**, **LSPosed**, **Frida**, and **iOS Rootless Jailbreaks** (`/var/jb/`, Sileo, Zebra, ElleKit).
+- **Cross-Platform Parity**: Supports `isProxied` (MITM/proxy detection) and `isTampered` (APK signing SHA-256 / package name on Android; bundle ID & signature on iOS) on both platforms.
+- **Type-Safe & Future-Proof**: Built on **Pigeon** (`@HostApi()`) instead of raw `MethodChannel` strings, with full **Swift Package Manager (SPM)** and **CocoaPods** support.
+
+---
+
+## Frequently Asked Questions (FAQ)
+
+### How do I detect rooted Android devices using KernelSU, APatch, or Magisk?
+Call `EnhancedJailbreakRootDetection.instance.isJailBroken` or `checkForIssues()`. On Android, this combines RootBeer, native C++ syscall anti-Frida checks, and `/data/adb/*` + `/proc/self/mountinfo` + `/proc/self/maps` inspection for Magisk, KernelSU, APatch, Zygisk, and LSPosed.
+
+### Does this plugin support iOS Rootless Jailbreaks (Dopamine, Palera1n) and Swift Package Manager?
+Yes. It checks `/var/jb/` rootless paths (Sileo, Zebra, ElleKit) alongside classic jailbreak indicators, and ships with a `Package.swift` for Swift Package Manager (SPM) as well as CocoaPods.
+
+### How do I verify app tampering on Android and iOS?
+Call `EnhancedJailbreakRootDetection.instance.isTampered(bundleIdOrSha256)`. On iOS, pass your bundle ID. On Android, pass your expected package name or your 64-character hex APK signing certificate SHA-256.
+
+---
+
+## Contributing & Community Standards
+
+Contributions are welcome! Please review our project standards before opening an issue or pull request:
+
+- **Contributing Guide**: [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Security Policy**: [SECURITY.md](SECURITY.md) (for reporting vulnerabilities responsibly)
+- **Code of Conduct**: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+
+---
+
+## License & Credits
+
+- Licensed under the **MIT License** ([LICENSE](LICENSE)).
+- Third-party attributions are documented in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
+- Maintained by **Jenil D Gohel** ([TheJenilDGohel](https://github.com/TheJenilDGohel)).

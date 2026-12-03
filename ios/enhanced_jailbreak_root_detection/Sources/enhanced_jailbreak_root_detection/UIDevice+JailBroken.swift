@@ -66,6 +66,14 @@ private struct JailBrokenHelper {
      */
     static var suspiciousAppsPathToCheck: [String] {
         return ["/Applications/Cydia.app",
+                "/var/jb",
+                "/var/jb/Applications/Cydia.app",
+                "/var/jb/Applications/Sileo.app",
+                "/var/jb/Applications/Zebra.app",
+                "/var/jb/usr/bin/ssh",
+                "/var/jb/usr/libexec/ellekit",
+                "/Applications/Sileo.app",
+                "/Applications/Zebra.app",
                 "/Applications/blackra1n.app",
                 "/Applications/FakeCarrier.app",
                 "/Applications/Icy.app",
