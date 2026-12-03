@@ -1,6 +1,93 @@
+import 'package:enhanced_jailbreak_root_detection/enhanced_jailbreak_root_detection.dart';
+import 'package:enhanced_jailbreak_root_detection/src/messages.g.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:enhanced_jailbreak_root_detection/enhanced_jailbreak_root_detection.dart';
+
+class _FakeJailbreakRootDetectionApi implements JailbreakRootDetectionApi {
+  final List<String> calls = [];
+  String? lastBundleId;
+  bool throwException = false;
+
+  List<String> issuesResult = [];
+  bool isJailBrokenResult = false;
+  bool isRealDeviceResult = false;
+  bool isDevModeResult = false;
+  bool isDebuggedResult = false;
+  bool isTamperedResult = false;
+  bool isOnExternalStorageResult = false;
+  bool isProxiedResult = false;
+
+  void _checkError() {
+    if (throwException) {
+      throw PlatformException(code: 'ERROR', message: 'Test exception');
+    }
+  }
+
+  @override
+  Future<List<String>> checkForIssues() async {
+    calls.add('checkForIssues');
+    _checkError();
+    return issuesResult;
+  }
+
+  @override
+  Future<bool> isJailBroken() async {
+    calls.add('isJailBroken');
+    _checkError();
+    return isJailBrokenResult;
+  }
+
+  @override
+  Future<bool> isRealDevice() async {
+    calls.add('isRealDevice');
+    _checkError();
+    return isRealDeviceResult;
+  }
+
+  @override
+  Future<bool> isDevMode() async {
+    calls.add('isDevMode');
+    _checkError();
+    return isDevModeResult;
+  }
+
+  @override
+  Future<bool> isDebugged() async {
+    calls.add('isDebugged');
+    _checkError();
+    return isDebuggedResult;
+  }
+
+  @override
+  Future<bool> isTampered(String bundleId) async {
+    calls.add('isTampered');
+    lastBundleId = bundleId;
+    _checkError();
+    return isTamperedResult;
+  }
+
+  @override
+  Future<bool> isOnExternalStorage() async {
+    calls.add('isOnExternalStorage');
+    _checkError();
+    return isOnExternalStorageResult;
+  }
+
+  @override
+  Future<bool> isProxied() async {
+    calls.add('isProxied');
+    _checkError();
+    return isProxiedResult;
+  }
+
+  @override
+  // ignore: non_constant_identifier_names
+  BinaryMessenger? get pigeonVar_binaryMessenger => null;
+
+  @override
+  // ignore: non_constant_identifier_names
+  String get pigeonVar_messageChannelSuffix => '';
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -8,235 +95,193 @@ void main() {
   group('JailbreakIssue', () {
     test('fromString returns correct enum values', () {
       expect(JailbreakIssue.fromString("jailbreak"), JailbreakIssue.jailbreak);
-      expect(JailbreakIssue.fromString("notRealDevice"), JailbreakIssue.notRealDevice);
+      expect(JailbreakIssue.fromString("notRealDevice"),
+          JailbreakIssue.notRealDevice);
       expect(JailbreakIssue.fromString("proxied"), JailbreakIssue.proxied);
       expect(JailbreakIssue.fromString("debugged"), JailbreakIssue.debugged);
       expect(JailbreakIssue.fromString("devMode"), JailbreakIssue.devMode);
-      expect(JailbreakIssue.fromString("reverseEngineered"), JailbreakIssue.reverseEngineered);
-      expect(JailbreakIssue.fromString("fridaFound"), JailbreakIssue.fridaFound);
-      expect(JailbreakIssue.fromString("cydiaFound"), JailbreakIssue.cydiaFound);
+      expect(JailbreakIssue.fromString("reverseEngineered"),
+          JailbreakIssue.reverseEngineered);
+      expect(
+          JailbreakIssue.fromString("fridaFound"), JailbreakIssue.fridaFound);
+      expect(
+          JailbreakIssue.fromString("cydiaFound"), JailbreakIssue.cydiaFound);
       expect(JailbreakIssue.fromString("tampered"), JailbreakIssue.tampered);
-      expect(JailbreakIssue.fromString("onExternalStorage"), JailbreakIssue.onExternalStorage);
+      expect(JailbreakIssue.fromString("onExternalStorage"),
+          JailbreakIssue.onExternalStorage);
 
       // Unknown values should return unknown
-      expect(JailbreakIssue.fromString("unknown_value"), JailbreakIssue.unknown);
+      expect(
+          JailbreakIssue.fromString("unknown_value"), JailbreakIssue.unknown);
       expect(JailbreakIssue.fromString(""), JailbreakIssue.unknown);
     });
   });
 
   group('EnhancedJailbreakRootDetection', () {
-    final EnhancedJailbreakRootDetection detection = EnhancedJailbreakRootDetection.instance;
-    final List<MethodCall> log = <MethodCall>[];
-    final Map<String, dynamic> methodChannelReturns = {};
-    bool throwException = false;
+    late _FakeJailbreakRootDetectionApi fakeApi;
+    late EnhancedJailbreakRootDetection detection;
 
     setUp(() {
-      log.clear();
-      methodChannelReturns.clear();
-      throwException = false;
-      detection.debugIsAndroidOverride = null;
-
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(detection.methodChannel, (MethodCall methodCall) async {
-        log.add(methodCall);
-        
-        if (throwException) {
-          throw PlatformException(code: 'ERROR', message: 'Test exception');
-        }
-
-        return methodChannelReturns[methodCall.method];
-      });
+      fakeApi = _FakeJailbreakRootDetectionApi();
+      detection = EnhancedJailbreakRootDetection(api: fakeApi);
     });
 
     tearDown(() {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(detection.methodChannel, null);
       detection.debugIsAndroidOverride = null;
     });
 
     group('checkForIssues', () {
-      test('returns mapped issues when method channel returns a valid list', () async {
-        methodChannelReturns['checkForIssues'] = ["jailbreak", "proxied", "unknown_issue"];
+      test('returns mapped issues when api returns a valid list', () async {
+        fakeApi.issuesResult = [
+          "jailbreak",
+          "proxied",
+          "unknown_issue",
+        ];
 
         final issues = await detection.checkForIssues;
 
-        expect(log, <Matcher>[isMethodCall('checkForIssues', arguments: null)]);
+        expect(fakeApi.calls, ['checkForIssues']);
         expect(issues, [
           JailbreakIssue.jailbreak,
           JailbreakIssue.proxied,
-          JailbreakIssue.unknown
-        ]);
-      });
-
-      test('returns an empty list when method channel returns null', () async {
-        methodChannelReturns['checkForIssues'] = null;
-
-        final issues = await detection.checkForIssues;
-
-        expect(log, <Matcher>[isMethodCall('checkForIssues', arguments: null)]);
-        expect(issues, []);
-      });
-
-      test('handles null elements within the list', () async {
-        methodChannelReturns['checkForIssues'] = ['jailbreak', null, 'debugged'];
-
-        final issues = await detection.checkForIssues;
-
-        expect(issues, [
-          JailbreakIssue.jailbreak,
           JailbreakIssue.unknown,
-          JailbreakIssue.debugged
         ]);
-        expect(log, hasLength(1));
       });
 
-      test('handles empty list from method channel', () async {
-        methodChannelReturns['checkForIssues'] = <dynamic>[];
+      test('handles empty list from api', () async {
+        fakeApi.issuesResult = [];
 
         final issues = await detection.checkForIssues;
 
-        expect(issues, []);
-        expect(log, hasLength(1));
+        expect(issues, isEmpty);
       });
     });
 
     test('isJailBroken returns correct value', () async {
-      methodChannelReturns['isJailBroken'] = true;
-      expect(await detection.isJailBroken, true);
+      fakeApi.isJailBrokenResult = true;
+      expect(await detection.isJailBroken, isTrue);
+      expect(fakeApi.calls, ['isJailBroken']);
 
-      methodChannelReturns['isJailBroken'] = false;
-      expect(await detection.isJailBroken, false);
-
-      methodChannelReturns['isJailBroken'] = null;
-      expect(await detection.isJailBroken, false); // Default is false
-
-      expect(log.length, 3);
-      expect(log.every((call) => call.method == 'isJailBroken'), true);
+      fakeApi.calls.clear();
+      fakeApi.isJailBrokenResult = false;
+      expect(await detection.isJailBroken, isFalse);
     });
 
     test('isRealDevice returns correct value', () async {
-      methodChannelReturns['isRealDevice'] = true;
-      expect(await detection.isRealDevice, true);
+      fakeApi.isRealDeviceResult = true;
+      expect(await detection.isRealDevice, isTrue);
+      expect(fakeApi.calls, ['isRealDevice']);
 
-      methodChannelReturns['isRealDevice'] = false;
-      expect(await detection.isRealDevice, false);
-
-      methodChannelReturns['isRealDevice'] = null;
-      expect(await detection.isRealDevice, false); // Default is false
-
-      expect(log.length, 3);
-      expect(log.every((call) => call.method == 'isRealDevice'), true);
+      fakeApi.calls.clear();
+      fakeApi.isRealDeviceResult = false;
+      expect(await detection.isRealDevice, isFalse);
     });
 
     test('isDevMode returns correct value', () async {
-      methodChannelReturns['isDevMode'] = true;
-      expect(await detection.isDevMode, true);
+      fakeApi.isDevModeResult = true;
+      expect(await detection.isDevMode, isTrue);
+      expect(fakeApi.calls, ['isDevMode']);
 
-      methodChannelReturns['isDevMode'] = false;
-      expect(await detection.isDevMode, false);
-
-      methodChannelReturns['isDevMode'] = null;
-      expect(await detection.isDevMode, false); // Default is false
-
-      expect(log.length, 3);
-      expect(log.every((call) => call.method == 'isDevMode'), true);
+      fakeApi.calls.clear();
+      fakeApi.isDevModeResult = false;
+      expect(await detection.isDevMode, isFalse);
     });
 
     test('isDebugged returns correct value', () async {
-      methodChannelReturns['isDebugged'] = true;
-      expect(await detection.isDebugged, true);
+      fakeApi.isDebuggedResult = true;
+      expect(await detection.isDebugged, isTrue);
+      expect(fakeApi.calls, ['isDebugged']);
 
-      methodChannelReturns['isDebugged'] = false;
-      expect(await detection.isDebugged, false);
-
-      methodChannelReturns['isDebugged'] = null;
-      expect(await detection.isDebugged, false); // Default is false
-
-      expect(log.length, 3);
-      expect(log.every((call) => call.method == 'isDebugged'), true);
+      fakeApi.calls.clear();
+      fakeApi.isDebuggedResult = false;
+      expect(await detection.isDebugged, isFalse);
     });
 
     test('isTampered returns correct value', () async {
-      const bundleId = 'com.example.test';
+      fakeApi.isTamperedResult = true;
+      const bundleId = 'com.example.app';
+      expect(await detection.isTampered(bundleId), isTrue);
+      expect(fakeApi.calls, ['isTampered']);
+      expect(fakeApi.lastBundleId, bundleId);
 
-      methodChannelReturns['isTampered'] = true;
-      expect(await detection.isTampered(bundleId), true);
-      expect(log.last, isMethodCall('isTampered', arguments: {'bundleId': bundleId}));
-
-      methodChannelReturns['isTampered'] = false;
-      expect(await detection.isTampered(bundleId), false);
-
-      methodChannelReturns['isTampered'] = null;
-      expect(await detection.isTampered(bundleId), false); // Default is false
-
-      expect(log.length, 3);
-      expect(log.every((call) => call.method == 'isTampered'), true);
+      fakeApi.calls.clear();
+      fakeApi.isTamperedResult = false;
+      expect(await detection.isTampered(bundleId), isFalse);
     });
 
     test('isOnExternalStorage returns correct value', () async {
-      methodChannelReturns['isOnExternalStorage'] = true;
-      expect(await detection.isOnExternalStorage, true);
+      fakeApi.isOnExternalStorageResult = true;
+      expect(await detection.isOnExternalStorage, isTrue);
+      expect(fakeApi.calls, ['isOnExternalStorage']);
 
-      methodChannelReturns['isOnExternalStorage'] = false;
-      expect(await detection.isOnExternalStorage, false);
+      fakeApi.calls.clear();
+      fakeApi.isOnExternalStorageResult = false;
+      expect(await detection.isOnExternalStorage, isFalse);
+    });
 
-      methodChannelReturns['isOnExternalStorage'] = null;
-      expect(await detection.isOnExternalStorage, false); // Default is false
+    test('isProxied returns correct value', () async {
+      fakeApi.isProxiedResult = true;
+      expect(await detection.isProxied, isTrue);
+      expect(fakeApi.calls, ['isProxied']);
 
-      expect(log.length, 3);
-      expect(log.every((call) => call.method == 'isOnExternalStorage'), true);
+      fakeApi.calls.clear();
+      fakeApi.isProxiedResult = false;
+      expect(await detection.isProxied, isFalse);
     });
 
     group('isNotTrust', () {
       test('returns true when an error occurs during checks', () async {
-        throwException = true;
-        expect(await detection.isNotTrust, true);
+        fakeApi.throwException = true;
+        expect(await detection.isNotTrust, isTrue);
       });
 
-      test('calculates correct value based on individual checks (Generic)', () async {
-        // Setup a matrix of tests for different states
-        final testCases = [
-          {'jailBroken': false, 'realDevice': true, 'onExternalStorage': false, 'expected': false},
-          {'jailBroken': true, 'realDevice': true, 'onExternalStorage': false, 'expected': true},
-          {'jailBroken': false, 'realDevice': false, 'onExternalStorage': false, 'expected': true},
-        ];
+      test('calculates correct value based on individual checks (Generic)',
+          () async {
+        // Case 1: Jailbroken
+        fakeApi.isJailBrokenResult = true;
+        fakeApi.isRealDeviceResult = true;
+        fakeApi.isOnExternalStorageResult = false;
+        expect(await detection.isNotTrust, isTrue);
 
-        for (var testCase in testCases) {
-          methodChannelReturns['isJailBroken'] = testCase['jailBroken'];
-          methodChannelReturns['isRealDevice'] = testCase['realDevice'];
-          methodChannelReturns['isOnExternalStorage'] = testCase['onExternalStorage'];
-
-          expect(await detection.isNotTrust, testCase['expected'], reason: 'Failed for case: $testCase');
-        }
+        // Case 2: Not Real Device (Emulator)
+        fakeApi.isJailBrokenResult = false;
+        fakeApi.isRealDeviceResult = false;
+        fakeApi.isOnExternalStorageResult = false;
+        expect(await detection.isNotTrust, isTrue);
       });
 
-      test('returns false when device is trusted (not jailbroken, real device, not android)', () async {
+      test(
+          'returns false when device is trusted (not jailbroken, real device, not android)',
+          () async {
         detection.debugIsAndroidOverride = false;
-        methodChannelReturns['isJailBroken'] = false;
-        methodChannelReturns['isRealDevice'] = true;
-        final result = await detection.isNotTrust;
-        expect(result, isFalse);
+        fakeApi.isJailBrokenResult = false;
+        fakeApi.isRealDeviceResult = true;
+        fakeApi.isOnExternalStorageResult = true;
+
+        expect(await detection.isNotTrust, isFalse);
       });
 
       group('Platform.isAndroid branching', () {
-        setUp(() {
+        test(
+            'returns false when device is trusted (not jailbroken, real device, not on external storage)',
+            () async {
           detection.debugIsAndroidOverride = true;
+          fakeApi.isJailBrokenResult = false;
+          fakeApi.isRealDeviceResult = true;
+          fakeApi.isOnExternalStorageResult = false;
+
+          expect(await detection.isNotTrust, isFalse);
         });
 
-        test('returns false when device is trusted (not jailbroken, real device, not on external storage)', () async {
-          methodChannelReturns['isJailBroken'] = false;
-          methodChannelReturns['isRealDevice'] = true;
-          methodChannelReturns['isOnExternalStorage'] = false;
-          final result = await detection.isNotTrust;
-          expect(result, isFalse);
-        });
+        test(
+            'returns true when device is on external storage (Android specific)',
+            () async {
+          detection.debugIsAndroidOverride = true;
+          fakeApi.isJailBrokenResult = false;
+          fakeApi.isRealDeviceResult = true;
+          fakeApi.isOnExternalStorageResult = true;
 
-        test('returns true when device is on external storage (Android specific)', () async {
-          methodChannelReturns['isJailBroken'] = false;
-          methodChannelReturns['isRealDevice'] = true;
-          methodChannelReturns['isOnExternalStorage'] = true;
-          final result = await detection.isNotTrust;
-          expect(result, isTrue);
+          expect(await detection.isNotTrust, isTrue);
         });
       });
     });

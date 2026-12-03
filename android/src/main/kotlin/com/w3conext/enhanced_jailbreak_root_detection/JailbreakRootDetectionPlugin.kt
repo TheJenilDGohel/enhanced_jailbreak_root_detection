@@ -9,56 +9,31 @@ import com.w3conext.enhanced_jailbreak_root_detection.debuger.Debugger
 import com.w3conext.enhanced_jailbreak_root_detection.devmode.DevMode
 import com.w3conext.enhanced_jailbreak_root_detection.frida.AntiFridaChecker
 import com.w3conext.enhanced_jailbreak_root_detection.magisk.MagiskChecker
+import com.w3conext.enhanced_jailbreak_root_detection.proxy.ProxyCheck
+import com.w3conext.enhanced_jailbreak_root_detection.tamper.TamperCheck
 import io.flutter.embedding.engine.plugins.FlutterPlugin
-import io.flutter.plugin.common.MethodCall
-import io.flutter.plugin.common.MethodChannel
-import io.flutter.plugin.common.MethodChannel.MethodCallHandler
-import io.flutter.plugin.common.MethodChannel.Result
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /** JailbreakRootDetectionPlugin */
-class JailbreakRootDetectionPlugin : FlutterPlugin, MethodCallHandler {
-
-    /// The MethodChannel that will the communication between Flutter and native Android
-    ///
-    /// This local reference serves to register the plugin with the Flutter Engine and unregister it
-    /// when the Flutter Engine is detached from the Activity
-    private lateinit var channel: MethodChannel
+class JailbreakRootDetectionPlugin : FlutterPlugin, JailbreakRootDetectionApi {
 
     private lateinit var appContext: Context
 
     override fun onAttachedToEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
         appContext = flutterPluginBinding.applicationContext
-        channel = MethodChannel(flutterPluginBinding.binaryMessenger, "enhanced_jailbreak_root_detection")
-        channel.setMethodCallHandler(this)
-    }
-
-    override fun onMethodCall(call: MethodCall, result: Result) {
-        when (call.method) {
-            "checkForIssues" -> processCheckIssues(result)
-            "isJailBroken" -> processJailBroken(result)
-            "isRealDevice" -> result.success(!EmulatorCheck.isEmulator)
-            "isOnExternalStorage" -> result.success(
-                ExternalStorageCheck.isOnExternalStorage(appContext)
-            )
-
-            "isDevMode" -> result.success(DevMode.isDevMode(appContext))
-            "isDebugged" -> result.success(Debugger.isDebugged(appContext))
-            else -> result.notImplemented()
-        }
+        JailbreakRootDetectionApi.setUp(flutterPluginBinding.binaryMessenger, this)
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
-        channel.setMethodCallHandler(null)
+        JailbreakRootDetectionApi.setUp(binding.binaryMessenger, null)
     }
 
-    private fun processCheckIssues(result: Result) {
+    override fun checkForIssues(callback: (Result<List<String>>) -> Unit) {
         val scope = CoroutineScope(Job() + Dispatchers.Default)
         scope.launch {
-
             QLog.LOGGING_LEVEL = QLog.NONE
 
             val issues = mutableListOf<String>()
@@ -90,22 +65,39 @@ class JailbreakRootDetectionPlugin : FlutterPlugin, MethodCallHandler {
                 issues.add("onExternalStorage")
             }
 
-            result.success(issues)
+            if (ProxyCheck.isProxied(appContext)) {
+                issues.add("proxied")
+            }
+
+            callback(Result.success(issues))
         }
     }
 
-    private fun processJailBroken(result: Result) {
+    override fun isJailBroken(callback: (Result<Boolean>) -> Unit) {
         val scope = CoroutineScope(Job() + Dispatchers.Default)
         scope.launch {
-
-            QLog.LOGGING_LEVEL = QLog.NONE;
+            QLog.LOGGING_LEVEL = QLog.NONE
 
             val isRootBeer = RootedCheck.isJailBroken(appContext)
             val isFrida = AntiFridaChecker.checkFrida()
             val isMagisk = MagiskChecker.isInstalled()
             val isRooted = isRootBeer || isFrida || isMagisk
 
-            result.success(isRooted)
+            callback(Result.success(isRooted))
         }
     }
+
+    override fun isRealDevice(): Boolean = !EmulatorCheck.isEmulator
+
+    override fun isDevMode(): Boolean = DevMode.isDevMode(appContext)
+
+    override fun isDebugged(): Boolean = Debugger.isDebugged(appContext)
+
+    override fun isTampered(bundleId: String): Boolean =
+        TamperCheck.isTampered(appContext, bundleId)
+
+    override fun isOnExternalStorage(): Boolean =
+        ExternalStorageCheck.isOnExternalStorage(appContext)
+
+    override fun isProxied(): Boolean = ProxyCheck.isProxied(appContext)
 }

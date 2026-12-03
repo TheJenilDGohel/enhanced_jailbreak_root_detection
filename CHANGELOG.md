@@ -1,3 +1,14 @@
+## 0.0.4
+
+* **Swift Package Manager Support:** Added `ios/enhanced_jailbreak_root_detection/Package.swift` alongside existing CocoaPods setup. No breaking changes for existing CocoaPods users.
+* Restructured iOS source files to SPM-compliant `Sources/` layout.
+* Updated podspec `source_files` to match the new directory structure and maintainer metadata.
+* Added SPM CI build leg to GitHub Actions workflow.
+* **Pigeon Migration:** Replaced `MethodChannel` with type-safe Pigeon (`pigeon`) bindings across Dart, Android (Kotlin), and iOS (Swift).
+* **Cross-Platform Security Parity:** Added `isProxied` support for Android (`ProxyCheck`) and iOS, and added Android `isTampered` support (`TamperCheck` for APK signing SHA-256 / package name verification).
+* **Modular Architecture:** Organized `lib/` into `lib/src/models/` and `lib/src/` with a clean barrel entrypoint.
+* **Pub Points & Quality:** Fixed example widget tests, replaced deprecated `withOpacity` calls, formatted all Dart files, and verified `dart analyze` and `flutter test`.
+
 ## 0.0.3
 
 * **Hardened Security:** Fixed multiple File Descriptor (FD) leaks in Android system command execution via strict Kotlin `.use` blocks and resource management.
