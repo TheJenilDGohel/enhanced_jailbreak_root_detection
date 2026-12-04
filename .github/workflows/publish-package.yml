@@ -1,0 +1,87 @@
+name: Publish Package to pub.dev
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run only (skip actual publish)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: '3.50.0'
+
+      - name: Verify package
+        run: |
+          flutter pub get
+          (cd example && flutter pub get)
+          FORMAT_DIRS="lib test example"
+          if [ -d "pigeons" ]; then
+            FORMAT_DIRS="$FORMAT_DIRS pigeons"
+          fi
+          dart format --output=none --set-exit-if-changed $FORMAT_DIRS
+          dart analyze --fatal-infos
+          flutter test
+
+      - name: Pub points (pana)
+        run: |
+          dart pub global activate pana
+          dart pub global run pana --no-warning --exit-code-threshold 0 .
+
+      - name: Publish dry run
+        run: dart pub publish --dry-run
+
+  publish:
+    name: Publish ${{ github.ref_name }}
+    needs: verify
+    if: ${{ github.event.inputs.dry_run != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: pub-dev
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: '3.50.0'
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Publish to pub.dev (OIDC)
+        run: |
+          if [ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ] || [ -z "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" ]; then
+            echo "GitHub OIDC token request environment variables are missing." >&2
+            exit 1
+          fi
+          ID_TOKEN=$(curl -fsSL -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https://pub.dev" | jq -er '.value')
+          echo "::add-mask::$ID_TOKEN"
+          export PUB_TOKEN="$ID_TOKEN"
+          dart pub token add https://pub.dev --env-var PUB_TOKEN
+          dart pub publish --force

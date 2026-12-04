@@ -142,19 +142,19 @@ class EnhancedJailbreakRootDetection {
   /// ```
   Future<bool> get isDebugged async => await _api.isDebugged();
 
-  /// Checks if the iOS application binary has been tampered with.
+  /// Checks if the application binary or package has been tampered with.
   ///
   /// Returns `true` if tampering is detected, `false` otherwise.
   ///
-  /// **Platform Support:** iOS only (returns `false` on Android)
+  /// **Platform Support:** iOS and Android
   ///
-  /// This method verifies the app's code signature and bundle ID to detect:
-  /// - Repackaged applications
-  /// - Modified binaries
-  /// - Sideloaded apps
+  /// - On iOS, verifies the app's code signature and bundle ID.
+  /// - On Android, pass either the expected package name or a 64-character
+  ///   hex APK signing certificate SHA-256 digest.
   ///
   /// **Parameters:**
-  /// - [bundleId]: Your app's bundle identifier (e.g., 'com.example.myapp')
+  /// - [bundleId]: Your app's bundle identifier (iOS) or package name /
+  ///   signing certificate SHA-256 digest (Android)
   ///
   /// Example:
   /// ```dart
