@@ -11,17 +11,11 @@ class LessThan23 : CheckApiVersion {
     companion object {
         // executes a command on the system
         private fun canExecuteCommand(command: String): Boolean {
-            var process: Process? = null
             val executeResult: Boolean = try {
-                process = Runtime.getRuntime().exec(command)
+                val process = Runtime.getRuntime().exec(command)
                 process.waitFor() == 0
             } catch (e: Exception) {
                 false
-            } finally {
-                runCatching { process?.inputStream?.close() }
-                runCatching { process?.outputStream?.close() }
-                runCatching { process?.errorStream?.close() }
-                process?.destroy()
             }
             return executeResult
         }
@@ -29,13 +23,24 @@ class LessThan23 : CheckApiVersion {
         // Check if /system/app/Superuser.apk is present
         private val isSuperuserPresent: Boolean
             get() {
-                // Check if /system/app/Superuser.apk is present
-                for (path in SU_PATHS) {
+                for (path in paths) {
                     if (File(path).exists()) {
                         return true
                     }
                 }
                 return false
             }
+
+        private val paths = arrayOf(
+            "/system/app/Superuser.apk",
+            "/sbin/su",
+            "/system/bin/su",
+            "/system/xbin/su",
+            "/data/local/xbin/su",
+            "/data/local/bin/su",
+            "/system/sd/xbin/su",
+            "/system/bin/failsafe/su",
+            "/data/local/su"
+        )
     }
 }

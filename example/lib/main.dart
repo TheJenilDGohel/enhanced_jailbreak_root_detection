@@ -37,7 +37,8 @@ class DashboardScreen extends StatefulWidget {
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProviderStateMixin {
+class _DashboardScreenState extends State<DashboardScreen>
+    with SingleTickerProviderStateMixin {
   bool _isLoading = false;
   double _securityScore = 1.0; // 0.0 to 1.0
   List<SecurityCheckResult> _results = [];
@@ -67,7 +68,7 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
     _controller.repeat();
 
     final detection = EnhancedJailbreakRootDetection.instance;
-    
+
     // Simulate some delay for "scanning" effect
     await Future.delayed(const Duration(seconds: 2));
 
@@ -75,19 +76,22 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
     final isRealDevice = await detection.isRealDevice;
     final isDevMode = Platform.isAndroid ? await detection.isDevMode : false;
     final issues = await detection.checkForIssues;
-    
+
     bool isTampered = false;
     if (Platform.isIOS) {
       // In a real app, use your actual bundle ID
-      isTampered = await detection.isTampered('com.w3conext.jailbreakRootDetectionExample');
+      isTampered = await detection
+          .isTampered('com.w3conext.jailbreakRootDetectionExample');
     }
 
-    final isOnExternalStorage = Platform.isAndroid ? await detection.isOnExternalStorage : false;
+    final isOnExternalStorage =
+        Platform.isAndroid ? await detection.isOnExternalStorage : false;
 
     List<SecurityCheckResult> tempResults = [
       SecurityCheckResult(
         title: 'Jailbreak / Root',
-        subtitle: isJailBroken ? 'Vulnerability Detected' : 'Secure Environment',
+        subtitle:
+            isJailBroken ? 'Vulnerability Detected' : 'Secure Environment',
         isPassed: !isJailBroken,
         icon: Icons.security_rounded,
       ),
@@ -99,7 +103,9 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
       ),
       SecurityCheckResult(
         title: 'Frida / Hooks',
-        subtitle: issues.contains(JailbreakIssue.fridaFound) ? 'Instrumentation Detected' : 'No Active Hooks',
+        subtitle: issues.contains(JailbreakIssue.fridaFound)
+            ? 'Instrumentation Detected'
+            : 'No Active Hooks',
         isPassed: !issues.contains(JailbreakIssue.fridaFound),
         icon: Icons.api_rounded,
       ),
@@ -114,7 +120,8 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
       ));
       tempResults.add(SecurityCheckResult(
         title: 'Storage',
-        subtitle: isOnExternalStorage ? 'External (Unsafe)' : 'Internal (Secure)',
+        subtitle:
+            isOnExternalStorage ? 'External (Unsafe)' : 'Internal (Secure)',
         isPassed: !isOnExternalStorage,
         icon: Icons.storage_rounded,
       ));
@@ -131,7 +138,8 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
 
     // Calculate score
     int passedCount = tempResults.where((r) => r.isPassed).length;
-    _securityScore = tempResults.isEmpty ? 1.0 : passedCount / tempResults.length;
+    _securityScore =
+        tempResults.isEmpty ? 1.0 : passedCount / tempResults.length;
 
     if (mounted) {
       setState(() {
@@ -139,7 +147,7 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
         _isLoading = false;
       });
     }
-    
+
     _controller.stop();
   }
 
@@ -158,12 +166,12 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
             actions: [
               IconButton(
                 onPressed: _isLoading ? null : _runDiagnostics,
-                icon: _isLoading 
-                  ? RotationTransition(
-                      turns: _controller,
-                      child: const Icon(Icons.refresh_rounded),
-                    )
-                  : const Icon(Icons.refresh_rounded),
+                icon: _isLoading
+                    ? RotationTransition(
+                        turns: _controller,
+                        child: const Icon(Icons.refresh_rounded),
+                      )
+                    : const Icon(Icons.refresh_rounded),
               ),
             ],
           ),
@@ -215,8 +223,8 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
   }
 
   Widget _buildScoreHeader() {
-    final color = _securityScore > 0.8 
-        ? Colors.greenAccent 
+    final color = _securityScore > 0.8
+        ? Colors.greenAccent
         : (_securityScore > 0.5 ? Colors.orangeAccent : Colors.redAccent);
 
     return Container(
@@ -224,14 +232,14 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            color.withOpacity(0.2),
-            color.withOpacity(0.05),
+            color.withValues(alpha: 0.2),
+            color.withValues(alpha: 0.05),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
@@ -265,14 +273,20 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _isLoading ? 'Analyzing System...' : (_securityScore > 0.8 ? 'System Secure' : 'Action Required'),
+                  _isLoading
+                      ? 'Analyzing System...'
+                      : (_securityScore > 0.8
+                          ? 'System Secure'
+                          : 'Action Required'),
                   style: GoogleFonts.outfit(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 Text(
-                  _isLoading ? 'Performing multi-layered checks' : 'Your device passed ${_results.where((r) => r.isPassed).length}/${_results.length} security layers.',
+                  _isLoading
+                      ? 'Performing multi-layered checks'
+                      : 'Your device passed ${_results.where((r) => r.isPassed).length}/${_results.length} security layers.',
                   style: const TextStyle(color: Colors.white70),
                 ),
               ],
@@ -287,9 +301,9 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.03),
+        color: Colors.white.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withOpacity(0.05)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -304,7 +318,9 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
                 size: 28,
               ),
               Icon(
-                result.isPassed ? Icons.check_circle_rounded : Icons.warning_amber_rounded,
+                result.isPassed
+                    ? Icons.check_circle_rounded
+                    : Icons.warning_amber_rounded,
                 color: result.isPassed ? Colors.greenAccent : Colors.redAccent,
                 size: 20,
               ),
@@ -343,9 +359,9 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.01),
+        color: Colors.white.withValues(alpha: 0.01),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withOpacity(0.03)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.03)),
       ),
     );
   }
