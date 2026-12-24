@@ -1,3 +1,9 @@
+## 0.1.0
+
+* **Fix:** `checkForIssues` now returns `JailbreakIssue.magiskFound` for Android's existing `magiskFound` native signal instead of classifying it as `unknown`. Unknown future tokens still map to `unknown`.
+* **Migration (breaking):** The new `JailbreakIssue.magiskFound` enum value is appended, preserving all existing enum indices. Add a case to exhaustive switches or pattern matches over `JailbreakIssue`. No native detection or iOS behavior has changed.
+* Added Pigeon-channel regression coverage for issue identity, original ordering, duplicate detections, unknown values, and enum indices.
+
 ## 0.0.4
 
 * **Swift Package Manager Support:** Added `ios/enhanced_jailbreak_root_detection/Package.swift` alongside existing CocoaPods setup. No breaking changes for existing CocoaPods users.

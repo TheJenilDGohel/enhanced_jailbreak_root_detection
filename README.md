@@ -28,7 +28,7 @@ Add to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  enhanced_jailbreak_root_detection: ^0.0.4
+  enhanced_jailbreak_root_detection: ^0.1.0
 ```
 
 ### iOS (CocoaPods & Swift Package Manager)
