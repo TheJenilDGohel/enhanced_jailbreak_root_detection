@@ -34,7 +34,11 @@ enum JailbreakIssue {
   onExternalStorage,
 
   /// Unknown or unclassified security issue.
-  unknown;
+  unknown,
+
+  /// Magisk root management installation detected (Android).
+  /// Appended to preserve the indices of all existing values.
+  magiskFound;
 
   /// Converts a string value to its corresponding [JailbreakIssue] enum.
   ///
@@ -61,6 +65,8 @@ enum JailbreakIssue {
         return JailbreakIssue.tampered;
       case 'onExternalStorage':
         return JailbreakIssue.onExternalStorage;
+      case 'magiskFound':
+        return JailbreakIssue.magiskFound;
       default:
         return JailbreakIssue.unknown;
     }
