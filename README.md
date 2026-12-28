@@ -113,7 +113,7 @@ Call `EnhancedJailbreakRootDetection.instance.isTampered(bundleIdOrSha256)`. On 
 
 Contributions are welcome! Please review our project standards before opening an issue or pull request:
 
-- **Contributing Guide**: [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Contributing Guide**: [CONTRIBUTING.md](CONTRIBUTING.md) — start with a scoped [good first issue](https://github.com/TheJenilDGohel/enhanced_jailbreak_root_detection/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or propose a non-sensitive improvement.
 - **Security Policy**: [SECURITY.md](SECURITY.md) (for reporting vulnerabilities responsibly)
 - **Code of Conduct**: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 

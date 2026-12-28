@@ -1,7 +1,10 @@
 name: Feature Request ✨
 description: Suggest an idea for this plugin
-labels: ["enhancement", "triage"]
+labels: ["enhancement"]
 body:
+  - type: markdown
+    attributes:
+      value: "Do not disclose security-sensitive findings publicly; follow SECURITY.md. Keep proposals focused on a clear user need."
   - type: textarea
     id: feature
     attributes:
@@ -21,6 +24,12 @@ body:
     attributes:
       label: Describe alternatives you've considered
       description: A clear and concise description of any alternative solutions or features you've considered.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria and how to test
+    validations:
+      required: true
   - type: textarea
     id: context
     attributes:

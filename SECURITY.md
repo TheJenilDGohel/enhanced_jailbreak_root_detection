@@ -5,8 +5,8 @@ We only support the latest version of the plugin. Please update to the latest re
 
 | Version | Supported          |
 | ------- | ------------------ |
-| v0.0.x  | ✅ Supported       |
-| < v0.0.1| ❌ Not Supported    |
+| Latest published release | ✅ Supported |
+| Older releases | ❌ Not Supported |
 
 ## Reporting a Vulnerability
 Security is at the heart of this project. If you find a way to bypass our detection or discover a security flaw in the implementation:
