@@ -72,28 +72,29 @@ jobs:
         working-directory: example
         run: flutter build apk --debug
 
-      - name: List .so 16KB page-size compatibility
+      - name: Install pinned Android SDK Build Tools for ZIP alignment
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?Android SDK is required}}"
+          ZIPALIGN="$SDK_ROOT/build-tools/35.0.0/zipalign"
+          if [[ ! -x "$ZIPALIGN" ]]; then
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+            test -x "$SDKMANAGER"
+            "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "build-tools;35.0.0"
+          fi
+          test -x "$ZIPALIGN"
+          echo "ZIPALIGN_BIN=$ZIPALIGN" >> "$GITHUB_ENV"
+
+      - name: Exercise alignment checks with positive and negative APK fixtures
+        run: bash .github/scripts/test-apk-alignment.sh
+
+      - name: Verify example APK ELF and ZIP alignment (16 KiB)
         shell: bash
         run: |
           APK="example/build/app/outputs/flutter-apk/app-debug.apk"
-          unzip -o "$APK" -d output_apk >/dev/null
+          bash .github/scripts/verify-elf-alignment.sh "$APK"
+          bash .github/scripts/verify-apk-zip-alignment.sh "$APK"
 
-          while IFS= read -r -d '' so; do
-            aligns=$(readelf -Wl "$so" | awk '/Program Headers/{ph=1} ph && /LOAD/ {for (i=1;i<=NF;i++) if ($i=="Align") print $(i+1)}')
-            ok=true
-            for a in $aligns; do
-              if [[ "$a" =~ ^0x ]]; then val=$((a)); else val=$a; fi
-              if [ "$val" -lt 16384 ]; then
-                ok=false
-                break
-              fi
-            done
-            if $ok; then
-              echo "[OK]    $so (16KB SAFE)"
-            else
-              echo "[FAIL]  $so (NOT 16KB SAFE)"
-            fi
-          done < <(find output_apk -name "*.so" -print0)
 
   build_ios:
     runs-on: macos-latest
