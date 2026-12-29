@@ -20,6 +20,8 @@ A Flutter security plugin for detecting jailbroken/rooted devices, hooking frame
 | `checkForIssues` | Yes | Yes | Returns `List<JailbreakIssue>` of all detected issues |
 | `isNotTrust` | Yes | Yes | Convenience check combining jailbreak/root, emulator, and external storage |
 
+The results are signals found on the device, not a certificate of its integrity: `false` or an empty list means that no check found anything, not that the device is safe.
+
 ---
 
 ## Installation
@@ -28,7 +30,7 @@ Add to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  enhanced_jailbreak_root_detection: ^0.0.4
+  enhanced_jailbreak_root_detection: ^0.1.0
 ```
 
 ### iOS (CocoaPods & Swift Package Manager)
@@ -99,7 +101,7 @@ final isTampered = await detection.isTampered('com.example.app');
 ## Frequently Asked Questions (FAQ)
 
 ### How do I detect rooted Android devices using KernelSU, APatch, or Magisk?
-Call `EnhancedJailbreakRootDetection.instance.isJailBroken` or `checkForIssues()`. On Android, this combines RootBeer, native C++ syscall anti-Frida checks, and `/data/adb/*` + `/proc/self/mountinfo` + `/proc/self/maps` inspection for Magisk, KernelSU, APatch, Zygisk, and LSPosed.
+Read `await EnhancedJailbreakRootDetection.instance.isJailBroken`, or `await EnhancedJailbreakRootDetection.instance.checkForIssues` for the list of detected issues. Both are asynchronous getters, so write them without parentheses. On Android, this combines RootBeer, native C++ syscall anti-Frida checks, and `/data/adb/*` + `/proc/self/mountinfo` + `/proc/self/maps` inspection for Magisk, KernelSU, APatch, Zygisk, and LSPosed.
 
 ### Does this plugin support iOS Rootless Jailbreaks (Dopamine, Palera1n) and Swift Package Manager?
 Yes. It checks `/var/jb/` rootless paths (Sileo, Zebra, ElleKit) alongside classic jailbreak indicators, and ships with a `Package.swift` for Swift Package Manager (SPM) as well as CocoaPods.
@@ -113,7 +115,7 @@ Call `EnhancedJailbreakRootDetection.instance.isTampered(bundleIdOrSha256)`. On 
 
 Contributions are welcome! Please review our project standards before opening an issue or pull request:
 
-- **Contributing Guide**: [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Contributing Guide**: [CONTRIBUTING.md](CONTRIBUTING.md) — start with a scoped [good first issue](https://github.com/TheJenilDGohel/enhanced_jailbreak_root_detection/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or propose a non-sensitive improvement.
 - **Security Policy**: [SECURITY.md](SECURITY.md) (for reporting vulnerabilities responsibly)
 - **Code of Conduct**: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
