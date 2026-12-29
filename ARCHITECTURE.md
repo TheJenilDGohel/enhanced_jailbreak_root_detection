@@ -51,7 +51,7 @@ On iOS, we rely on the industry-leading `IOSSecuritySuite`:
 A security tool that blocks legitimate users is as bad as one that fails to detect threats. We mitigate false positives by:
 - **Simulator Awareness:** Distinguishing between a "rooted/jailbroken" device and a developer's simulator.
 - **Real Device Heuristics:** Only certain "dangerous" checks are considered critical for real device environments.
-- **Issue Classification:** Allowing developers to check for specific issues via `checkForIssues()` instead of just a binary "trusted/not trusted" result.
+- **Issue Classification:** Allowing developers to check for specific issues via the `checkForIssues` getter instead of just a binary "trusted/not trusted" result.
 
 ## Hardened Implementation
 
